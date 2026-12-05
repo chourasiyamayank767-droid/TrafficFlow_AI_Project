@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Local archive
+TrafficFlow_AI_Project.zip
+
+# OS
+.DS_Store
+Thumbs.db
