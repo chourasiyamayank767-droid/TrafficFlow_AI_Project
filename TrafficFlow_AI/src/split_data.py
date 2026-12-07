@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 from sklearn.preprocessing import StandardScaler
 
 FEATURE_COLUMNS_BASE = [
@@ -10,7 +11,12 @@ FEATURE_COLUMNS_BASE = [
 def chronological_split(data, train_ratio=0.80, sequence_length=24):
     df = data.sort_values("date_time").reset_index(drop=True).copy()
 
-    weather_columns = [c for c in df.columns if c.startswith("weather_")]
+    weather_columns = [
+        c for c in df.columns
+        if c.startswith("weather_")
+        and c != "weather_description"
+        and pd.api.types.is_numeric_dtype(df[c])
+    ]
     feature_columns = FEATURE_COLUMNS_BASE + weather_columns
 
     split_index = int(len(df) * train_ratio)
