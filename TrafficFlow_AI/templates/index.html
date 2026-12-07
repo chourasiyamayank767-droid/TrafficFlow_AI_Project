@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrafficFlow AI — Metro Interstate Forecasting Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M3 17l5-5 4 4 9-10" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="21" cy="6" r="2" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            TrafficFlow <span class="accent">AI</span>
+          </div>
+          <div class="brand-sub">Metro Interstate SimpleRNN Forecasting Engine</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Dashboard sections">
+        <button class="nav-tab active" data-tab="overview" role="tab" aria-selected="true">
+          <span class="tab-dot"></span>Overview &amp; Analytics
+        </button>
+        <button class="nav-tab" data-tab="simulator" role="tab" aria-selected="false">
+          <span class="tab-dot"></span>Live RNN Simulator
+        </button>
+        <button class="nav-tab" data-tab="explorer" role="tab" aria-selected="false">
+          <span class="tab-dot"></span>Time-Series Explorer
+        </button>
+        <button class="nav-tab" data-tab="diagnostics" role="tab" aria-selected="false">
+          <span class="tab-dot"></span>Model Diagnostics
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="status-pill" title="Trained Keras SimpleRNN loaded and ready">
+          <span class="pulse-dot"></span>
+          <span id="status-r2-badge">R² 0.979</span>
+        </div>
+        <button id="theme-toggle" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle theme">
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" stroke-linecap="round" />
+          </svg>
+          <svg id="theme-icon-moon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: OVERVIEW & ANALYTICS ==================== -->
+    <section id="tab-overview" class="tab-panel active">
+      <!-- Hero Banner -->
+      <div class="hero-strip">
+        <div class="hero-copy">
+          <span class="eyebrow">Chronological Deep Learning Pipeline • 24h Lookback</span>
+          <h1>Interstate Traffic Volume Intelligence</h1>
+          <p>
+            Comparing a 24-hour sequence <strong>Keras SimpleRNN</strong> against a naive persistence baseline across
+            <span id="hero-test-hours" class="mono">8,115</span> unseen chronological test hours (<span id="hero-date-range" class="mono">2017–2018</span>).
+          </p>
+        </div>
+        <div class="hero-cta">
+          <button class="btn btn-primary" data-jump-tab="simulator">
+            Open Live RNN Simulator →
+          </button>
+          <button class="btn btn-ghost" data-jump-tab="explorer">
+            Explore 8,115 Predictions
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">SimpleRNN MAE</span>
+            <span class="badge badge-emerald" id="kpi-mae-delta">-67.0% error</span>
+          </div>
+          <div class="kpi-value mono" id="kpi-rnn-mae">193.19</div>
+          <div class="kpi-sub">vehicles/hr • Baseline: <span class="mono" id="kpi-base-mae">585.56</span></div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">SimpleRNN RMSE</span>
+            <span class="badge badge-cyan" id="kpi-rmse-delta">-65.1% error</span>
+          </div>
+          <div class="kpi-value mono" id="kpi-rnn-rmse">283.06</div>
+          <div class="kpi-sub">vehicles/hr • Baseline: <span class="mono" id="kpi-base-rmse">811.81</span></div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Variance Explained (R²)</span>
+            <span class="badge badge-violet" id="kpi-r2-delta">+0.1492 gain</span>
+          </div>
+          <div class="kpi-value mono" id="kpi-rnn-r2">0.9794</div>
+          <div class="kpi-sub">Baseline R²: <span class="mono" id="kpi-base-r2">0.8302</span></div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Dataset &amp; Window</span>
+            <span class="badge badge-amber">24 Features</span>
+          </div>
+          <div class="kpi-value mono" id="kpi-dataset-rows">48,204</div>
+          <div class="kpi-sub">Cleaned: <span class="mono" id="kpi-clean-rows">—</span> • Peak: <span class="mono" id="kpi-peak-vol">—</span></div>
+        </article>
+      </div>
+
+      <!-- Main Interactive Test Series Chart -->
+      <article class="card chart-card">
+        <div class="card-header wrap">
+          <div>
+            <h2>Test Timeline: Actual vs SimpleRNN vs Baseline</h2>
+            <p class="card-sub">Hover anywhere to inspect exact hourly telemetry, residual errors, and persistence comparison.</p>
+          </div>
+          <div class="chart-controls">
+            <div class="pill-group" id="range-presets">
+              <button class="pill-btn active" data-days="4">96 Hours</button>
+              <button class="pill-btn" data-days="7">7 Days</button>
+              <button class="pill-btn" data-days="14">14 Days</button>
+              <button class="pill-btn" data-days="30">30 Days</button>
+            </div>
+            <div class="series-toggles">
+              <label class="toggle-chip"><input type="checkbox" id="toggle-actual" checked /><span class="swatch swatch-actual"></span>Actual</label>
+              <label class="toggle-chip"><input type="checkbox" id="toggle-rnn" checked /><span class="swatch swatch-rnn"></span>SimpleRNN</label>
+              <label class="toggle-chip"><input type="checkbox" id="toggle-baseline" checked /><span class="swatch swatch-base"></span>Baseline</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="window-bar">
+          <div class="date-inputs">
+            <label>From <input type="date" id="overview-start-date" /></label>
+            <label>To <input type="date" id="overview-end-date" /></label>
+            <button class="btn btn-sm btn-secondary" id="apply-overview-range">Apply Window</button>
+          </div>
+          <div class="window-stats mono" id="overview-window-stats">
+            Window MAE: — • Window RMSE: — • Points: —
+          </div>
+        </div>
+
+        <div class="canvas-wrap canvas-tall">
+          <canvas id="main-forecast-canvas"></canvas>
+          <div id="main-chart-tooltip" class="chart-tooltip hidden"></div>
+        </div>
+      </article>
+
+      <!-- Secondary Analytics Grid -->
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3>24-Hour Diurnal Traffic Rhythm</h3>
+              <p class="card-sub">Average hourly volume across test period (morning &amp; evening rush peaks)</p>
+            </div>
+          </div>
+          <div class="canvas-wrap canvas-med">
+            <canvas id="hourly-profile-canvas"></canvas>
+            <div id="hourly-tooltip" class="chart-tooltip hidden"></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3>Weather Impact &amp; Forecast Accuracy</h3>
+              <p class="card-sub">Mean volume and SimpleRNN MAE grouped by atmospheric condition</p>
+            </div>
+          </div>
+          <div id="weather-breakdown-list" class="weather-list"></div>
+        </article>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3>Day-of-Week Corridor Demand</h3>
+              <p class="card-sub">Weekday commuter plateau vs weekend drop-off</p>
+            </div>
+          </div>
+          <div class="canvas-wrap canvas-med">
+            <canvas id="weekday-canvas"></canvas>
+            <div id="weekday-tooltip" class="chart-tooltip hidden"></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3>Residual Error Distribution</h3>
+              <p class="card-sub">SimpleRNN errors cluster tightly around 0 vs wide Baseline dispersion</p>
+            </div>
+          </div>
+          <div class="canvas-wrap canvas-med">
+            <canvas id="error-dist-canvas"></canvas>
+            <div id="error-dist-tooltip" class="chart-tooltip hidden"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LIVE RNN SIMULATOR ==================== -->
+    <section id="tab-simulator" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Real-Time Keras Tensor Inference</span>
+          <h2>Interactive 24-Hour Forecast Simulator</h2>
+          <p class="card-sub">
+            Test what-if weather and rush-hour scenarios or load any real historical 24-hour window from the test set to run live <code class="mono">traffic_rnn.keras</code> inference.
+          </p>
+        </div>
+      </div>
+
+      <div class="simulator-layout">
+        <!-- Left Controls Column -->
+        <aside class="card sim-controls">
+          <div class="control-block">
+            <div class="block-title">1. Quick Scenario Presets</div>
+            <div class="preset-grid" id="sim-presets">
+              <button class="preset-btn active" data-preset="morning_rush">☀ Morning Rush (8 AM)</button>
+              <button class="preset-btn" data-preset="evening_rain">🌧 Evening Peak + Rain</button>
+              <button class="preset-btn" data-preset="weekend_noon">🚗 Weekend Afternoon</button>
+              <button class="preset-btn" data-preset="winter_snow">❄ Winter Snowstorm</button>
+              <button class="preset-btn" data-preset="late_night">🌙 2 AM Free-Flow</button>
+              <button class="preset-btn" data-preset="holiday">🎉 Holiday Commute</button>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <div class="block-title">2. Or Load Real Test Timestamp</div>
+            <div class="real-loader">
+              <input type="datetime-local" id="sim-real-ts" value="2017-10-27T07:00" min="2017-10-26T18:00" max="2018-09-30T23:00" step="3600" />
+              <button class="btn btn-secondary btn-sm" id="load-real-window-btn">Load Real 24h</button>
+            </div>
+            <div class="hint-text" id="sim-mode-badge">Mode: Synthetic Scenario Profile</div>
+          </div>
+
+          <div class="control-block">
+            <div class="block-title">3. Target Hour &amp; Atmospheric Parameters</div>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>Target Hour (<strong class="mono" id="val-hour">08:00</strong>)</span>
+                <input type="range" id="sim-hour" min="0" max="23" value="8" />
+              </label>
+              <label class="field">
+                <span>Day of Week</span>
+                <select id="sim-dow">
+                  <option value="0">Monday</option>
+                  <option value="1">Tuesday</option>
+                  <option value="2" selected>Wednesday</option>
+                  <option value="3">Thursday</option>
+                  <option value="4">Friday</option>
+                  <option value="5">Saturday</option>
+                  <option value="6">Sunday</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>Weather Condition</span>
+                <select id="sim-weather">
+                  <option value="Clear">Clear</option>
+                  <option value="Clouds">Clouds</option>
+                  <option value="Rain">Rain</option>
+                  <option value="Drizzle">Drizzle</option>
+                  <option value="Mist">Mist</option>
+                  <option value="Fog">Fog</option>
+                  <option value="Haze">Haze</option>
+                  <option value="Snow">Snow</option>
+                  <option value="Thunderstorm">Thunderstorm</option>
+                  <option value="Smoke">Smoke</option>
+                  <option value="Squall">Squall</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Temperature (<strong class="mono" id="val-temp">12°C</strong>)</span>
+                <input type="range" id="sim-temp" min="-25" max="38" step="0.5" value="12" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Last Observed Hour Volume (<strong class="mono" id="val-last-vol">5,350 veh/hr</strong>)</span>
+              <input type="range" id="sim-last-vol" min="150" max="7200" step="50" value="5350" />
+            </label>
+
+            <div class="form-row-3">
+              <label class="field">
+                <span>Clouds (<strong class="mono" id="val-clouds">15%</strong>)</span>
+                <input type="range" id="sim-clouds" min="0" max="100" value="15" />
+              </label>
+              <label class="field">
+                <span>Rain (<strong class="mono" id="val-rain">0.0 mm</strong>)</span>
+                <input type="range" id="sim-rain" min="0" max="40" step="0.5" value="0" />
+              </label>
+              <label class="field">
+                <span>Snow (<strong class="mono" id="val-snow">0.0 mm</strong>)</span>
+                <input type="range" id="sim-snow" min="0" max="20" step="0.5" value="0" />
+              </label>
+            </div>
+
+            <label class="checkbox-field">
+              <input type="checkbox" id="sim-holiday" />
+              <span>Public Holiday Flag (<code class="mono">is_holiday = 1</code>)</span>
+            </label>
+          </div>
+
+          <button class="btn btn-primary btn-full" id="run-predict-btn">
+            ⚡ Run Live SimpleRNN Forecast
+          </button>
+        </aside>
+
+        <!-- Right Telemetry Output Column -->
+        <div class="sim-results">
+          <!-- Gauge + Metrics Card -->
+          <div class="card sim-hero-card">
+            <div class="gauge-wrap">
+              <svg class="gauge-svg" viewBox="0 0 240 150">
+                <defs>
+                  <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#10b981" />
+                    <stop offset="45%" stop-color="#06b6d4" />
+                    <stop offset="75%" stop-color="#f59e0b" />
+                    <stop offset="100%" stop-color="#f43f5e" />
+                  </linearGradient>
+                </defs>
+                <path class="gauge-track" d="M 24 128 A 96 96 0 0 1 216 128" />
+                <path id="gauge-fill" class="gauge-fill" d="M 24 128 A 96 96 0 0 1 216 128" stroke="url(#gaugeGrad)" />
+              </svg>
+              <div class="gauge-center">
+                <div class="gauge-label">NEXT-HOUR RNN FORECAST</div>
+                <div class="gauge-value mono" id="sim-pred-value">—</div>
+                <div class="gauge-unit">vehicles / hour</div>
+              </div>
+            </div>
+
+            <div class="sim-telemetry-details">
+              <div class="congestion-banner" id="sim-congestion-banner">
+                <span class="congestion-dot" id="sim-congestion-dot"></span>
+                <div>
+                  <div class="congestion-title" id="sim-congestion-level">Awaiting Inference</div>
+                  <div class="congestion-desc" id="sim-congestion-desc">Adjust parameters or click Run Forecast.</div>
+                </div>
+              </div>
+
+              <div class="sim-mini-stats">
+                <div class="mini-stat">
+                  <span>Persistence Baseline</span>
+                  <strong class="mono" id="sim-baseline-val">—</strong>
+                </div>
+                <div class="mini-stat">
+                  <span>RNN vs Previous Hour</span>
+                  <strong class="mono" id="sim-delta-val">—</strong>
+                </div>
+                <div class="mini-stat" id="sim-actual-box">
+                  <span>Actual Ground Truth</span>
+                  <strong class="mono" id="sim-actual-val">Synthetic Mode</strong>
+                </div>
+              </div>
+
+              <div class="horizon-strip" id="sim-horizon-strip"></div>
+            </div>
+          </div>
+
+          <!-- 24h Context + 6h Trajectory Chart -->
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3>24-Hour Input Context → 6-Hour Autoregressive RNN Trajectory</h3>
+                <p class="card-sub">Solid cyan shows the 24h sequence fed into SimpleRNN; dashed violet projects the next 6 hours.</p>
+              </div>
+            </div>
+            <div class="canvas-wrap canvas-med">
+              <canvas id="sim-trajectory-canvas"></canvas>
+              <div id="sim-chart-tooltip" class="chart-tooltip hidden"></div>
+            </div>
+          </article>
+
+          <!-- Collapsible 24h Sequence Table -->
+          <details class="card sequence-drawer">
+            <summary class="drawer-summary">
+              <span>Inspect &amp; Edit 24-Hour Input Tensor Sequence</span>
+              <span class="badge badge-cyan">24 Timesteps</span>
+            </summary>
+            <div class="table-scroll">
+              <table class="data-table" id="sim-sequence-table">
+                <thead>
+                  <tr>
+                    <th>t-offset</th>
+                    <th>Timestamp</th>
+                    <th>Traffic Volume</th>
+                    <th>Temp (°C)</th>
+                    <th>Weather</th>
+                    <th>Clouds %</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TIME-SERIES EXPLORER ==================== -->
+    <section id="tab-explorer" class="tab-panel">
+      <div class="card">
+        <div class="card-header wrap">
+          <div>
+            <span class="eyebrow">Full Evaluation Audit</span>
+            <h2>Test Set Predictions Explorer (<span id="explorer-total-count" class="mono">8,115</span> hours)</h2>
+            <p class="card-sub">Filter by date or error magnitude, inspect largest misses, or jump directly into the simulator for any timestamp.</p>
+          </div>
+          <div class="explorer-filters">
+            <label>Start <input type="date" id="exp-start" /></label>
+            <label>End <input type="date" id="exp-end" /></label>
+            <label>Min |Error| <input type="number" id="exp-min-err" placeholder="e.g. 400" min="0" step="50" /></label>
+            <label>Sort
+              <select id="exp-sort">
+                <option value="date_asc">Chronological (Oldest)</option>
+                <option value="date_desc">Chronological (Newest)</option>
+                <option value="error_desc">Largest RNN Error</option>
+                <option value="error_asc">Smallest RNN Error</option>
+              </select>
+            </label>
+            <button class="btn btn-primary btn-sm" id="exp-apply-btn">Filter</button>
+            <button class="btn btn-ghost btn-sm" id="exp-reset-btn">Reset</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Actual Volume</th>
+                <th>SimpleRNN Pred</th>
+                <th>Baseline Pred</th>
+                <th>RNN Error (ŷ - y)</th>
+                <th>|Error|</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="explorer-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar">
+          <span class="mono" id="explorer-page-info">Showing 1–25 of 8,115</span>
+          <div class="pager-btns">
+            <button class="btn btn-secondary btn-sm" id="exp-prev-btn">← Prev</button>
+            <button class="btn btn-secondary btn-sm" id="exp-next-btn">Next →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MODEL DIAGNOSTICS ==================== -->
+    <section id="tab-diagnostics" class="tab-panel">
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <span class="eyebrow">Neural Architecture</span>
+              <h2>SimpleRNN Pipeline Blueprint</h2>
+              <p class="card-sub">Leakage-free chronological training flow from raw UCI sensors to scaled inference.</p>
+            </div>
+          </div>
+          <div class="arch-flow" id="arch-flow-list"></div>
+          <div class="training-meta" id="training-meta-grid"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <span class="eyebrow">Benchmark Table</span>
+              <h2>Persistence Baseline vs SimpleRNN</h2>
+              <p class="card-sub">Evaluated on identical chronological test sequences (final 20% of dataset).</p>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>MAE (veh/hr)</th>
+                <th>RMSE (veh/hr)</th>
+                <th>R² Score</th>
+              </tr>
+            </thead>
+            <tbody id="diagnostics-metrics-tbody"></tbody>
+          </table>
+          <div class="feature-pills-block">
+            <div class="block-title">24 Input Features per Timestep</div>
+            <div class="feature-pills">
+              <span class="feat-pill">traffic_volume</span>
+              <span class="feat-pill">temp (K)</span>
+              <span class="feat-pill">rain_1h</span>
+              <span class="feat-pill">snow_1h</span>
+              <span class="feat-pill">clouds_all</span>
+              <span class="feat-pill">hour_sin / cos</span>
+              <span class="feat-pill">day_sin / cos</span>
+              <span class="feat-pill">month_sin / cos</span>
+              <span class="feat-pill">is_weekend</span>
+              <span class="feat-pill">is_holiday</span>
+              <span class="feat-pill">11× weather_* one-hot</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="grid-2">
+        <article class="card artifact-card">
+          <div class="card-header">
+            <div>
+              <h3>RNN Training &amp; Validation Loss</h3>
+              <p class="card-sub">Generated by <code class="mono">main.py</code> (EarlyStopping with best weights restored)</p>
+            </div>
+          </div>
+          <img src="/outputs/training_loss.png" alt="RNN Training and Validation Loss" class="artifact-img zoomable" />
+        </article>
+
+        <article class="card artifact-card">
+          <div class="card-header">
+            <div>
+              <h3>Actual vs Predicted (First 300 Test Hours)</h3>
+              <p class="card-sub">Static matplotlib export saved in <code class="mono">outputs/actual_vs_predicted.png</code></p>
+            </div>
+          </div>
+          <img src="/outputs/actual_vs_predicted.png" alt="Actual vs Predicted Traffic Volume" class="artifact-img zoomable" />
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Image Lightbox Modal -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <button id="lightbox-close" class="lightbox-close" aria-label="Close preview">✕</button>
+    <img id="lightbox-img" src="" alt="Diagnostic preview" />
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

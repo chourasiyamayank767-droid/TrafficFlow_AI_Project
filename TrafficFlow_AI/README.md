@@ -32,7 +32,13 @@ python main.py
 
 The first run downloads the dataset automatically. Internet access is required.
 
-## 5. Output files
+## 5. Run the Interactive Web Frontend
+```powershell
+python app.py
+```
+Then open `http://127.0.0.1:5000` in your browser to explore model analytics, test-set predictions, and run live `SimpleRNN` forecasts.
+
+## 6. Output files
 - `data/Metro_Interstate_Traffic_Volume.csv` — downloaded dataset
 - `models/traffic_rnn.keras` — trained RNN
 - `models/scaler_X.pkl` and `models/scaler_y.pkl` — fitted scalers
